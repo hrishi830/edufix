@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}EduFix - Signup{% endblock %}
+
+{% block content %}
+<div class="relative flex min-h-screen flex-col justify-center overflow-hidden bg-gray-50 py-6 sm:py-12">
+    <div class="absolute inset-0 bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]"></div>
+    <div class="relative bg-white px-6 pb-8 pt-10 shadow-xl ring-1 ring-gray-900/5 sm:mx-auto sm:max-w-lg sm:rounded-lg sm:px-10">
+        <div class="mx-auto max-w-md">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary-600 text-4xl"> school </span>
+                <h1 class="text-3xl font-bold text-gray-800">EduFix</h1>
+            </div>
+            <div class="divide-y divide-gray-300/50">
+                <div class="space-y-6 py-8 text-base leading-7 text-gray-600">
+                    <h2 class="text-xl font-semibold text-gray-900">Create Your Account</h2>
+                    <p>Get started with EduFix to access personalized learning and expert help.</p>
+
+                    <form method="post" class="space-y-6">
+                            {% csrf_token %}  {{ form.as_p }}
+                        <div style="background-color: #0284c7;">
+                            <button class="flex w-full justify-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2" type="submit">Create Account</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="pt-6 text-center text-sm leading-6">
+                    <p class="text-gray-500">
+                        Already have an account?
+                        <a class="font-semibold text-primary-600 hover:text-primary-500" href="{% url 'login' %}">Log in</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

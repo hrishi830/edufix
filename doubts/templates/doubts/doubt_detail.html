@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ doubt.title }}</title>
+</head>
+<body>
+    <h1>{{ doubt.title }}</h1>
+    <p>{{ doubt.description }}</p>
+    <p><i>Posted by {{ doubt.created_by.username }} on {{ doubt.created_at }}</i></p>
+
+    <hr>
+    <h2>Answers:</h2>
+    {% if answers %}
+        <ul>
+            {% for answer in answers %}
+                <li>
+                    {{ answer.text }} <br>
+                    <small>By {{ answer.created_by.username }} on {{ answer.created_at }}</small>
+                    <br>
+
+                    <button class="vote-btn" data-id="{{ answer.id }}" data-type="UP">
+                        👍 <span id="upvotes-{{ answer.id }}">
+                            {{ answer.upvotes }}
+                        </span>
+                    </button>
+
+                    <button class="vote-btn" data-id="{{ answer.id }}" data-type="DOWN">
+                        👎 <span id="downvotes-{{ answer.id }}">
+                            {{ answer.downvotes }}
+                        </span>
+                    </button>
+                </li>
+                <hr>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No answers yet. Be the first to reply!</p>
+    {% endif %}
+
+    <hr>
+    <h2>Add an Answer:</h2>
+    <form method="POST" action="{% url 'add_answer' doubt.pk %}">
+        {% csrf_token %}
+        <textarea name="text" rows="4" cols="50" placeholder="Type your answer here..."></textarea><br>
+        <button type="submit">Submit Answer</button>
+    </form>
+
+    <br>
+    <a href="{% url 'doubt_list' %}">Back to all doubts</a>
+
+    <script>
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let c of cookies) {
+          c = c.trim();
+          if (c.startsWith(name + '=')) {
+            cookieValue = decodeURIComponent(c.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // Attach AJAX voting
+    document.querySelectorAll('.vote-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const type = btn.dataset.type;
+
+        fetch(`/doubts/answer/${id}/${type}/ajax/`, {
+          method: 'POST',
+          headers: {'X-CSRFToken': csrftoken},
+          credentials: 'same-origin'
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            document.getElementById(`upvotes-${id}`).textContent = data.upvotes;
+            document.getElementById(`downvotes-${id}`).textContent = data.downvotes;
+          }
+        });
+      });
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Answer</title>
+</head>
+<body>
+    <h1>Answer to: {{ doubt.title }}</h1>
+    <form method="post">
+        {% csrf_token %}
+        <p><textarea name="text" required></textarea></p>
+        <button type="submit">Submit</button>
+    </form>
+    <br>
+    <a href="{% url 'doubt_detail' doubt.pk %}">⬅ Back to doubt</a>
+</body>
+</html>
