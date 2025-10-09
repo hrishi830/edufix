@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}EduFix - Create Account{% endblock %}
+
+{% block content %}
+<main class="flex flex-1 items-center justify-center p-4">
+    <div class="w-full max-w-md space-y-6 rounded-xl bg-white p-8 shadow-2xl shadow-primary/30 backdrop-blur-md">
+        
+        <div class="text-center">
+            <div class="flex items-center justify-center gap-3 text-primary mb-3">
+                <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M24 4C12.9543 4 4 7.58172 4 12C4 16.4183 12.9543 20 24 20C35.0457 20 44 16.4183 44 12C44 7.58172 35.0457 4 24 4Z" fill="currentColor" fill-opacity="0.3"></path>
+                    <path d="M4 24C4 28.4183 12.9543 32 24 32C35.0457 32 44 28.4183 44 24" fill="currentColor" fill-opacity="0.6"></path>
+                    <path d="M4 36C4 40.4183 12.9543 44 24 44C35.0457 44 44 40.4183 44 36" fill="currentColor"></path>
+                </svg>
+                <h1 class="text-3xl font-bold tracking-tight text-gray-900">EduFix</h1>
+            </div>
+            
+            <h1 class="text-3xl font-bold tracking-tight text-gray-900">Create your account</h1>
+            <p class="mt-2 text-sm text-gray-600">Start your journey with EduFix today.</p>
+        </div>
+        
+      <form method="post" class="space-y-4">
+    {% csrf_token %}
+    
+    {% if form.errors and form.non_field_errors %}
+    <div class="p-3 text-sm text-red-600 bg-red-100 rounded-lg">
+        {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <div class="fieldWrapper">
+        <label class="sr-only" for="id_username">Username</label>
+        <input name="username" id="id_username"
+               class="form-input w-full rounded-lg border-none bg-gray-100/80 p-4 text-gray-900 placeholder-gray-500 ring-1 ring-inset ring-transparent transition focus:bg-white focus:ring-primary focus:border-primary" 
+               placeholder="Username" 
+               type="text" 
+               required />
+    </div>
+
+    <div class="fieldWrapper">
+        <label class="sr-only" for="id_password1">Password</label>
+        <input name="password" id="id_password1"
+               class="form-input w-full rounded-lg border-none bg-gray-100/80 p-4 text-gray-900 placeholder-gray-500 ring-1 ring-inset ring-transparent transition focus:bg-white focus:ring-primary focus:border-primary" 
+               placeholder="Password" 
+               type="password" 
+               required />
+    </div>
+
+    <div class="fieldWrapper">
+        <label class="sr-only" for="id_password2">Confirm Password</label>
+        <input name="password2" id="id_password2"
+               class="form-input w-full rounded-lg border-none bg-gray-100/80 p-4 text-gray-900 placeholder-gray-500 ring-1 ring-inset ring-transparent transition focus:bg-white focus:ring-primary focus:border-primary" 
+               placeholder="Confirm Password" 
+               type="password" 
+               required />
+    </div>
+    
+    <div>
+        <button class="w-full rounded-lg bg-primary px-5 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" type="submit">
+            Create Account
+        </button>
+    </div>
+</form>
+        <p class="text-center text-sm text-gray-600 mt-4">
+            Already have an account?
+            <a class="font-medium text-primary hover:underline" href="{% url 'login' %}">Log in</a>
+        </p>
+    </div>
+</main>
+
+<script>
+    // --- JAVASCRIPT FUNCTION FOR TOGGLING VISIBILITY ---
+    function togglePasswordVisibility(fieldId, iconId) {
+        const passwordField = document.getElementById(fieldId);
+        const toggleIcon = document.getElementById(iconId);
+
+        if (passwordField.type === "password") {
+            passwordField.type = "text";
+            toggleIcon.textContent = "visibility"; // Change icon to 'eye' open
+        } else {
+            passwordField.type = "password";
+            toggleIcon.textContent = "visibility_off"; // Change icon to 'eye' closed
+        }
+    }
+</script>
+{% endblock %}

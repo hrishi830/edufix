@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Question Details: {{ doubt.title|truncatewords:5 }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+    <div class="max-w-4xl mx-auto">
+        
+        <div class="mb-6 text-sm text-gray-500 dark:text-gray-400">
+            <a class="hover:underline" href="{% url 'doubt_list' %}">Questions</a>
+            <span class="mx-2">/</span>
+            <span class="text-gray-800 dark:text-gray-200">
+                {% if doubt.category %}{{ doubt.category.name }}{% else %}Uncategorized{% endif %}
+            </span>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 shadow-xl rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+            <div class="p-6">
+                <div class="flex flex-col md:flex-row md:space-x-6">
+                    <div class="md:w-full">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">{{ doubt.title }}</h2>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">{{ doubt.description }}</p>
+                        
+                        {% if doubt.image %}
+                        <div class="my-4">
+                             <img src="{{ doubt.image.url }}" alt="Doubt Attachment" class="max-w-xs border border-gray-300 rounded-lg shadow-md">
+                        </div>
+                        {% endif %}
+
+                        <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                            <span>Asked by {{ doubt.created_by.username }}</span>
+                            <span class="mx-2">·</span>
+                            <span>{{ doubt.created_at|timesince }} ago</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-10">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">{{ answers|length }} Answers</h3>
+            <div class="space-y-6">
+                {% for answer in answers %}
+                <div class="flex space-x-4 p-5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+                    <img alt="User avatar" class="w-10 h-10 rounded-full" src="https://ui-avatars.com/api/?name={{ answer.created_by.username }}&background=137fec&color=fff"/>
+                    <div class="flex-1">
+                        <div class="flex items-baseline justify-between">
+                            <div class="flex items-center space-x-2">
+                                <p class="font-semibold text-gray-800 dark:text-white">{{ answer.created_by.username }}</p>
+                            </div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ answer.created_at|timesince }} ago</p>
+                        </div>
+                        <p class="mt-2 text-gray-700 dark:text-gray-300">
+                            {{ answer.text }}
+                        </p>
+                        
+                        {% if answer.image %}
+                        <div class="my-3">
+                             <img src="{{ answer.image.url }}" alt="Answer Attachment" class="max-w-xs border border-gray-300 rounded-lg shadow-sm">
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mt-4 flex items-center space-x-4 text-gray-500 dark:text-gray-400">
+                            {% if user.is_authenticated %}
+                                <button class="vote-btn flex items-center space-x-1 hover:text-primary dark:hover:text-primary transition-colors" data-id="{{ answer.id }}" data-type="UP">
+                                    <span class="material-symbols-outlined text-lg">thumb_up</span>
+                                </button>
+                            {% endif %}
+                            <span class="font-medium text-gray-800 dark:text-gray-200" id="upvotes-{{ answer.id }}">{{ answer.upvotes|default:"0" }}</span>
+                            {% if user.is_authenticated %}
+                                <button class="vote-btn flex items-center space-x-1 hover:text-red-500 transition-colors" data-id="{{ answer.id }}" data-type="DOWN">
+                                    <span class="material-symbols-outlined text-lg">thumb_down</span>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="p-6 text-center text-gray-500 dark:text-gray-400">Be the first to provide a clear answer.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-10">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Add your Answer</h3>
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+                
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="doubt_id" value="{{ doubt.pk }}"> 
+
+                    <div>
+                        <textarea name="text" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition" placeholder="Write your answer here..." rows="6" required></textarea>
+                    </div>
+                    <div class="mt-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        
+                        <label class="cursor-pointer flex items-center space-x-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-colors" for="answer-file-upload">
+                            <span class="material-symbols-outlined">attach_file</span>
+                            <span>Attach Screenshot</span>
+                            <input name="answer_image" id="answer-file-upload" type="file" accept="image/*" class="sr-only"/>
+                        </label>
+
+                        <button class="w-full sm:w-auto bg-primary text-white font-bold py-2 px-6 rounded-lg hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background-light dark:focus:ring-offset-background-dark focus:ring-primary transition-all" type="submit">
+                            Submit Answer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<script>
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let c of cookies) {
+          c = c.trim();
+          if (c.startsWith(name + '=')) {
+            cookieValue = decodeURIComponent(c.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // Attach AJAX voting to all buttons with class 'vote-btn'
+    document.querySelectorAll('.vote-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const type = btn.dataset.type;
+
+        fetch(`/doubts/answer/${id}/${type}/ajax/`, {
+          method: 'POST',
+          headers: {'X-CSRFToken': csrftoken},
+          credentials: 'same-origin'
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            // Update the display for upvotes (net score)
+            document.getElementById(`upvotes-${id}`).textContent = data.upvotes;
+          }
+        })
+        .catch(error => console.error('Error during voting:', error));
+      });
+    });
+</script>
+{% endblock %}

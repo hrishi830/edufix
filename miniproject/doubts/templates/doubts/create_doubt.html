@@ -1,0 +1,82 @@
+ {% extends "base.html" %}
+{% load static %}
+
+{% block title %}EduFix - Create Doubt{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-lg mx-auto bg-white rounded-xl shadow-lg modal-shadow overflow-hidden">
+    <div class="p-8">
+        <div class="flex justify-between items-start mb-6">
+            <div class="flex items-center gap-3">
+                <div class="bg-[var(--primary-color)] p-2 rounded-full">
+                    <span class="material-symbols-outlined text-white">
+                        help_outline
+                    </span>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900">Create a New Doubt</h1>
+            </div>
+            <a href="{% url 'doubt_list' %}" class="text-gray-400 hover:text-gray-600"> 
+                <span class="material-symbols-outlined">
+                    close
+                </span>
+            </a>
+        </div>
+        
+        <form method="post" class="space-y-6" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1" for="doubt-title">Title</label>
+                <input name="title" id="doubt-title" class="block w-full px-4 py-3 text-gray-900 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)] sm:text-sm" placeholder="e.g., How to solve a quadratic equation?" type="text" required>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1" for="doubt-description">Description</label>
+                <textarea name="description" id="doubt-description" class="block w-full px-4 py-3 text-gray-900 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)] sm:text-sm" placeholder="Provide more details about your question..." rows="4" required></textarea>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1" for="doubt-category">Category</label>
+                <select name="category_id" id="doubt-category" onchange="toggleCustomCategory(this)" class="block w-full pl-4 pr-10 py-3 text-gray-900 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)] sm:text-sm" required>
+                    <option value="">Select or create a new category</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}">{{ cat.name }}</option>
+                    {% endfor %}
+                    <option value="new_category">Create a new category</option>
+                </select>
+            </div>
+            
+            <div id="new-category-field" style="display:none;">
+                <label class="block text-sm font-medium text-gray-700 mb-1" for="new-category-name">New Category Name</label>
+                <input name="new_category" id="new-category-name" type="text" class="block w-full px-4 py-3 text-gray-900 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)] sm:text-sm"/>
+            </div>
+            
+            <div class="pt-2">
+                <label class="cursor-pointer flex items-center space-x-2 text-sm font-medium text-gray-600 hover:text-primary transition-colors" for="doubt-file-upload">
+                    <span class="material-symbols-outlined">attachment</span>
+                    <span>Attach Screenshot / Image</span>
+                    <input name="doubt_image" id="doubt-file-upload" type="file" accept="image/*" class="sr-only"/>
+                </label>
+            </div>
+            
+            <div class="flex justify-end pt-4">
+                <button class="w-full sm:w-auto inline-flex justify-center py-3 px-6 border border-transparent shadow-sm text-sm font-semibold rounded-md text-white bg-[var(--primary-color)] hover:bg-[var(--primary-hover-color)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--primary-color)] transition-colors" type="submit">
+                    Post Doubt
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // JS function to toggle the custom category input field
+    function toggleCustomCategory(select) {
+        const field = document.getElementById('new-category-field');
+        if (select.value === 'new_category') {
+            field.style.display = 'block';
+            document.getElementById('new-category-name').required = true;
+        } else {
+            field.style.display = 'none';
+            document.getElementById('new-category-name').required = false;
+        }
+    }
+</script>
+{% endblock %}

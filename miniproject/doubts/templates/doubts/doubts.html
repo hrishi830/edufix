@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doubts</title>
+</head>
+<body>
+    <h1>All Doubts</h1>
+    <ul>
+        {% for doubt in doubts %}
+            <li>
+                <a href="{% url 'doubt_detail' doubt.pk %}">{{ doubt.title }}</a>
+            </li>
+        {% empty %}
+            <li>No doubts yet.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{% url 'create_doubt' %}">➕ Create a new doubt</a>
+</body>
+</html>

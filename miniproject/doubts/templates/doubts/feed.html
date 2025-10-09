@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doubts Feed</title>
+</head>
+<body>
+    <h1>Public Doubts Feed</h1>
+
+    <!-- Post new doubt -->
+    <h2>Post a New Doubt</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="new_doubt" value="1">
+        <input type="text" name="title" placeholder="Doubt title" required><br>
+        <textarea name="description" placeholder="Describe your doubt..." required></textarea><br>
+        <button type="submit">Post Doubt</button>
+    </form>
+
+    <hr>
+
+    <!-- Show doubts with answers -->
+    {% for doubt in doubts %}
+        <div style="border:1px solid black; margin:10px; padding:10px;">
+            <h3>{{ doubt.title }}</h3>
+            <p>{{ doubt.description }}</p>
+            <small>Posted by {{ doubt.created_by.username }} on {{ doubt.created_at }}</small>
+
+            <!-- Show answers -->
+            <h4>Answers:</h4>
+            {% for ans in doubt.answers.all %}
+                <p>👉 {{ ans.text }} <br><small>- {{ ans.created_by.username }}</small></p>
+            {% empty %}
+                <p>No answers yet.</p>
+            {% endfor %}
+
+            <!-- Post new answer -->
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="new_answer" value="1">
+                <input type="hidden" name="doubt_id" value="{{ doubt.id }}">
+                <textarea name="text" placeholder="Write an answer..." required></textarea><br>
+                <button type="submit">Post Answer</button>
+            </form>
+        </div>
+    {% endfor %}
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<main class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+<div class="flex flex-col gap-10">
+    
+    <div class="flex flex-col gap-2">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">Welcome back, {{ user.username }}! 👋</h1>
+        <p class="text-slate-500">Here's a summary of your activity on EduFix.</p>
+    </div>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="flex flex-col gap-2 rounded-xl bg-white p-6 shadow-sm border border-slate-100">
+            <p class="text-slate-500 text-sm font-medium">Questions Asked</p>
+            <p class="text-3xl font-bold text-slate-900">{{ user_doubts|length }}</p>
+        </div>
+        <div class="flex flex-col gap-2 rounded-xl bg-white p-6 shadow-sm border border-slate-100">
+            <p class="text-slate-500 text-sm font-medium">Answers Given</p>
+            <p class="text-3xl font-bold text-slate-900">{{ user_answers|length }}</p>
+        </div>
+        <div class="flex flex-col gap-2 rounded-xl bg-white p-6 shadow-sm border border-slate-100">
+            <p class="text-slate-500 text-sm font-medium">Categories Explored</p>
+            <p class="text-3xl font-bold text-slate-900">{{ categories_explored_count }}</p>
+        </div>
+    </div>
+    
+    <div>
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 mb-6">Recent Doubts</h2>
+        <div class="grid grid-cols-1 gap-6">
+            
+            {% for doubt in user_doubts %}
+            <div class="flex flex-col md:flex-row items-start gap-6 rounded-xl bg-white p-6 shadow-sm border border-slate-100">
+                
+                <div class="flex flex-col gap-3 flex-grow">
+                    <p class="text-lg font-bold text-slate-900">{{ doubt.title }}</p>
+                    <p class="text-slate-500 text-sm">{{ doubt.description|truncatewords:15 }}</p>
+                    <div class="mt-2">
+                        <a href="{% url 'doubt_detail' doubt.pk %}" class="flex items-center justify-center gap-1.5 rounded-md bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200 transition-colors">
+                            <span>View Details ({{ doubt.answers.count }} Answers)</span>
+                            <span class="material-symbols-outlined text-base"> arrow_forward </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <p class="p-6 text-center text-gray-500">You haven't posted any recent doubts.</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 py-6 border-t border-slate-200">
+        <a href="{% url 'create_doubt' %}" class="w-full sm:w-auto flex items-center justify-center gap-2 rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+            <span class="material-symbols-outlined"> add </span>
+            <span>Ask a New Question</span>
+        </a>
+        <a href="{% url 'doubt_list' %}" class="w-full sm:w-auto flex items-center justify-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50">
+            <span class="material-symbols-outlined"> category </span>
+            <span>Explore All Categories</span>
+        </a>
+    </div>
+</div>
+</main>
+{% endblock %}
